@@ -141,6 +141,7 @@ fun MoreTab(baby: Baby, open: (Sheet) -> Unit) {
             Switch(pn, { pn = it; Prefs.partnerNotif = it })
         }
     }
+    MedsPanel(open)
     Panel(Modifier.clickable { open(Sheet.Formula) }) {
         H2("奶粉庫存", Icons.Filled.LocalDrink)
         val fx = formulaInfo(formula, evs)

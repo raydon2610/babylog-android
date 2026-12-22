@@ -95,6 +95,7 @@ sealed class Sheet {
     data class GrowthS(val id: String?, val m: Map<String, Any?>?) : Sheet()
     data class MomentS(val id: String?, val m: Map<String, Any?>?) : Sheet()
     object Formula : Sheet()
+    data class MedS(val med: Med?) : Sheet()
     object BabyS : Sheet()
     object Voice : Sheet()
 }
@@ -309,6 +310,7 @@ fun Home(evs: List<Ev>, baby: Baby, timers: Timers, n: Long, open: (Sheet) -> Un
             }
         }
     }
+    TodayMeds(n, open)
     val cards by HomeCards.list.collectAsState()
     cards.chunked(2).forEach { row ->
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

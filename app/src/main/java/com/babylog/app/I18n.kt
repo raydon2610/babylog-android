@@ -333,6 +333,7 @@ object I18n {
         "或手動輸入一段已結束的睡眠（醒來時間留空＝從入睡時間開始計時）：" to "Or enter a finished sleep (leave wake time empty to start a timer from the sleep time):",
         "設定後，每次記錄「配方奶」瓶餵會自動扣除用量，並估算還能喝幾天。" to "Once set, every formula bottle is deducted automatically and the days left are estimated.",
         "首頁卡片" to "Home cards",
+        "鈣" to "Calcium", "魚肝油" to "Cod liver oil",
         "語言" to "Language",
         "中文" to "中文",
         "版本與更新" to "Version & updates",

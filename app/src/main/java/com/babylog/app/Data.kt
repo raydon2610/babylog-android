@@ -83,6 +83,23 @@ object Repo {
     val formula = MutableStateFlow<Map<String, Any?>?>(null)
     val growth = MutableStateFlow<List<Pair<String, Map<String, Any?>>>>(emptyList())
     val moments = MutableStateFlow<List<Pair<String, Map<String, Any?>>>>(emptyList())
+    val meds = MutableStateFlow<List<Med>>(emptyList())
+    val doses = MutableStateFlow<Map<String, Map<String, Any?>>>(emptyMap())
+    private var doseReg: ListenerRegistration? = null
+    private var doseDay = ""
+    /** Listens to today's dose statuses; call again after midnight to move to the new day. */
+    fun watchDoses() {
+        val today = java.time.LocalDate.now().toString()
+        if (!started || today == doseDay) return
+        doseDay = today
+        doseReg?.remove()
+        doseReg = MedAlarm.dosesRef().whereEqualTo("date", today).addSnapshotListener { s, _ ->
+            if (s == null) return@addSnapshotListener
+            val m = s.documents.associate { it.id to (it.data ?: emptyMap()) }
+            m.filter { it.value["status"] != null }.keys.forEach { MedAlarm.clear(app, it) }
+            doses.value = m
+        }
+    }
     val synced = MutableStateFlow(false)
     val extra = MutableStateFlow<Map<java.time.LocalDate, List<Ev>>>(emptyMap())
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -125,6 +142,10 @@ object Repo {
         regs += f.collection("moments").addSnapshotListener { s, _ ->
             if (s != null) moments.value = s.documents.map { it.id to (it.data ?: emptyMap()) }
         }
+        regs += MedAlarm.medsRef().addSnapshotListener { s, _ ->
+            if (s != null) { meds.value = s.documents.mapNotNull { Med.from(it.id, it.data ?: emptyMap()) }.sortedBy { it.times.firstOrNull() ?: "99" }; MedAlarm.scheduleAll(app, meds.value) }
+        }
+        watchDoses()
     }
 
     private fun afterChange() {

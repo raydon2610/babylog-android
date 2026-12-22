@@ -103,6 +103,7 @@ fun SheetContent(s: Sheet, evs: List<Ev>, baby: Baby, open: (Sheet) -> Unit, clo
         is Sheet.GrowthS -> GrowthForm(s.id, s.m, close)
         is Sheet.MomentS -> MomentForm(s.id, s.m, close)
         Sheet.Formula -> FormulaForm(evs, close)
+        is Sheet.MedS -> MedForm(s.med, close)
         Sheet.BabyS -> BabyForm(baby, close)
         Sheet.Voice -> VoiceSheet(open, close)
     }

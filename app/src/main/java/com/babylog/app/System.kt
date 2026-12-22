@@ -46,12 +46,13 @@ class BabyApp : Application() {
 }
 
 object Notifs {
-    const val CH_TIMER = "timer"; const val CH_REMIND = "remind"; const val CH_PARTNER = "partner"; const val CH_UPDATE = "update"
+    const val CH_TIMER = "timer"; const val CH_REMIND = "remind"; const val CH_PARTNER = "partner"; const val CH_UPDATE = "update"; const val CH_MED = "med"
     fun channels(c: Context) {
         val nm = c.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CH_TIMER, tr("計時中"), NotificationManager.IMPORTANCE_LOW).apply { description = tr("親餵與睡眠計時") })
         nm.createNotificationChannel(NotificationChannel(CH_REMIND, tr("餵奶提醒"), NotificationManager.IMPORTANCE_HIGH))
         nm.createNotificationChannel(NotificationChannel(CH_PARTNER, tr("家人新增記錄"), NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(NotificationChannel(CH_MED, t("用藥提醒", "Medicine reminders"), NotificationManager.IMPORTANCE_HIGH))
         nm.createNotificationChannel(NotificationChannel(CH_UPDATE, tr("新版本通知"), NotificationManager.IMPORTANCE_DEFAULT))
     }
     private fun allowed(c: Context) = Build.VERSION.SDK_INT < 33 ||
@@ -198,6 +199,7 @@ class SyncWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
             }
             if (recent != null) Reminder.schedule(c, recent, Baby(fam).interval)
             withTimeoutOrNull(10_000) { Timers.from(Fb.timersRef().get().await().data) }?.let { Notifs.timers(c, it) }
+            runCatching { MedAlarm.sync(c) }
             BabyWidget.refresh(c)
             Result.success()
         } catch (e: Exception) { Result.retry() }
